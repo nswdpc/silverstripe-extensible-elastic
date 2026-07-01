@@ -28,7 +28,6 @@ use nglasl\extensible\ExtensibleSearchPageController;
  */
 class ElasticaSearchController extends Extension
 {
-
     /**
      * Updates the extensible search form
      */
@@ -37,7 +36,7 @@ class ElasticaSearchController extends Extension
 
         $controller = $this->getOwner();
 
-        if(!$controller instanceof ExtensibleSearchPageController) {
+        if (!$controller instanceof ExtensibleSearchPageController) {
             return;
         }
 
@@ -129,7 +128,7 @@ class ElasticaSearchController extends Extension
     {
 
         $controller = $this->getOwner();
-        if(!$controller instanceof ContentController) {
+        if (!$controller instanceof ContentController) {
             return null;
         }
 
@@ -177,7 +176,7 @@ class ElasticaSearchController extends Extension
     {
 
         $controller = $this->getOwner();
-        if(!$controller instanceof Controller) {
+        if (!$controller instanceof Controller) {
             return null;
         }
 
@@ -199,7 +198,7 @@ class ElasticaSearchController extends Extension
     {
 
         $controller = $this->getOwner();
-        if(!$controller instanceof ContentController) {
+        if (!$controller instanceof ContentController) {
             return null;
         }
 
@@ -270,7 +269,7 @@ class ElasticaSearchController extends Extension
     {
 
         $controller = $this->getOwner();
-        if(!$controller instanceof ExtensibleSearchPageController) {
+        if (!$controller instanceof ExtensibleSearchPageController) {
             return [];
         }
 

@@ -14,7 +14,6 @@ use SilverStripe\CMS\Model\SiteTree;
  */
 class DataDiscovery extends Extension
 {
-
     private static array $db = [
         'BoostTerms' => 'MultiValueField',
     ];

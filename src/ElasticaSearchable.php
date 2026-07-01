@@ -17,7 +17,6 @@ use SilverStripe\Versioned\Versioned;
  */
 class ElasticaSearchable extends Searchable
 {
-
     public static $stage_field = 'SS_Stage';
 
     /**

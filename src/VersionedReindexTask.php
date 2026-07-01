@@ -5,12 +5,8 @@ namespace Symbiote\ElasticSearch;
 use SilverStripe\Security\Permission;
 use SilverStripe\Control\Director;
 use SilverStripe\Versioned\Versioned;
-use SilverStripe\Core\Extensible;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\Core\Config\Config;
-use Heyday\Elastica\ElasticaService;
-use SilverStripe\CMS\Model\SiteTree;
-use SilverStripe\ORM\DB;
 use SilverStripe\PolyExecution\PolyOutput;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -23,7 +19,6 @@ use Symfony\Component\Console\Input\InputOption;
  */
 class VersionedReindexTask extends BuildTask
 {
-
     protected static string $commandName = "ElasticSearchVersionedReindexTask";
 
     protected string $title = 'Elastic Search Reindex to include Versioned content';

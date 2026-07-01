@@ -5,7 +5,6 @@ namespace Symbiote\ElasticSearch;
 use ArrayObject;
 use nglasl\extensible\CustomSearchEngine;
 use Psr\Log\LoggerInterface;
-use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Model\List\ArrayList;
 use SilverStripe\ORM\DataObject;

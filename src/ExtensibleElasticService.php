@@ -7,10 +7,8 @@ use Heyday\Elastica\ElasticaService;
 use Heyday\Elastica\ResultList;
 use Heyday\Elastica\Searchable;
 use SilverStripe\Core\Injector\Injector;
-use Symbiote\ElasticSearch\ElasticaQueryBuilder;
 use Psr\Log\LoggerInterface;
 use SilverStripe\Core\ClassInfo;
-use SilverStripe\Core\Extensible;
 
 /**
  * @author marcus
