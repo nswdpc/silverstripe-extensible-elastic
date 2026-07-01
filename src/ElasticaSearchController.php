@@ -38,12 +38,12 @@ class ElasticaSearchController extends Extension
         $controller = $this->getOwner();
 
         if(!$controller instanceof ExtensibleSearchPageController) {
-            return null;
+            return;
         }
 
         $page = $controller->data();
         if (!$page) {
-            return null;
+            return;
         }
 
         $request = $controller->getRequest();
@@ -263,9 +263,9 @@ class ElasticaSearchController extends Extension
     /**
      * 	Process and render search results
      *
-     * @deprecated Since 2018 or thereabouts. Doesn't work!
      * @todo remove
      */
+    #[\Deprecated(message: "Since 2018 or thereabouts. Doesn't work!")]
     public function getSearchResults($data = null, $form = null): array
     {
 

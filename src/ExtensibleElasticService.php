@@ -40,7 +40,6 @@ class ExtensibleElasticService extends ElasticaService
      * ElasticaService constructor.
      * @param $indexName
      * @param LoggerInterface|null $logger Increases the memory limit while indexing. A memory limit string, such as "64M".
-     * @param string $searchableExtensionClassName
      */
     public function __construct(
         Client $client,
@@ -63,7 +62,7 @@ class ExtensibleElasticService extends ElasticaService
         return $this->getClient()->getIndex($this->customIndexName);
     }
 
-    public function setIndexName($name)
+    public function setIndexName(string $name)
     {
         $this->customIndexName = $name;
     }

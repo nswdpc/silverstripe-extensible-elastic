@@ -304,7 +304,7 @@ class ElasticaSearchEngine extends CustomSearchEngine
                 $queries = array_keys($filters);
                 foreach ($data['UserFilter'] as $index => $junk) {
                     if (isset($queries[$index])) {
-                        $fv = explode(':', $queries[$index]);
+                        $fv = explode(':', (string) $queries[$index]);
                         $builder->addFilter($fv[0], $fv[1]);
                         $filtersAdded[$fv[0]] = $fv[1];
                     }

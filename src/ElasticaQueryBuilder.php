@@ -258,7 +258,7 @@ class ElasticaQueryBuilder
 
         $single = (!str_contains($string, ' '));
         if ($single && (!str_contains($string, '"'))) {
-            return "{$string}$wildcard";
+            return "{$string}{$wildcard}";
         } elseif ($single) {
             return $string;
         }

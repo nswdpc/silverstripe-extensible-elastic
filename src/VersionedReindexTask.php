@@ -34,13 +34,14 @@ class VersionedReindexTask extends BuildTask
     {
     }
 
+    #[\Override]
     public function getOptions(): array
     {
         return [
             new InputOption('rebuild', null, InputOption::VALUE_NONE, 'Rebuild the index'),
             new InputOption('reindex', null, InputOption::VALUE_NONE, 'Refresh the index'),
             new InputOption('remove', null, InputOption::VALUE_NONE, 'Remove an item from the index'),
-            new InputOption('confirm', null, InputOption::VALUE_NONE, 'Confirm removal of an item from the index, use with \'remove\'')
+            new InputOption('confirm', null, InputOption::VALUE_NONE, "Confirm removal of an item from the index, use with 'remove'")
         ];
     }
 
