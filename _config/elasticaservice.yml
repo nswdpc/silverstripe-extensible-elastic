@@ -2,7 +2,7 @@
 Name: extensible-elasticaservice
 ---
 # Override this configuration with your own project configuration
-# See elastica_service example in readme.md
+# See app-elasticaservice example in README.md
 SilverStripe\Core\Injector\Injector:
   ElasticaClient:
     class: Elastica\Client

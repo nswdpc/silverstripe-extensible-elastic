@@ -1,11 +1,11 @@
 {
     "name": "nyeholt/silverstripe-extensible-elastic",
-    "description": "An elastic search adapter for extensible search",
+    "description": "An elasticsearch adapter for extensible search",
     "type": "silverstripe-vendormodule",
     "keywords": [
         "silverstripe",
         "search",
-        "elastic search",
+        "elasticsearch",
         "full-text"
     ],
     "homepage": "https://github.com/nyeholt/silverstripe-extensible-elastic",
@@ -17,37 +17,29 @@
         }
     ],
     "require": {
-        "silverstripe/cms": "^5",
-        "nglasl/silverstripe-extensible-search": "dev-ss5",
-        "heyday/silverstripe-elastica": "^4.3",
-        "symbiote/silverstripe-multivaluefield": "^6"
+        "silverstripe/cms": "^6",
+        "nglasl/silverstripe-extensible-search": "dev-ss6",
+        "heyday/silverstripe-elastica": "^5",
+        "symbiote/silverstripe-multivaluefield": "^7"
     },
     "require-dev": {
-        "cambis/silverstripe-rector": "^1",
-        "cambis/silverstan": "^1",
-        "phpunit/phpunit": "^9.5",
-        "nswdpc/ci-files": "dev-v-3"
+        "cambis/silverstripe-rector": "^2",
+        "cambis/silverstan": "^2",
+        "phpstan/phpstan": "^2",
+        "rector/rector": "^2",
+        "phpstan/phpstan-phpunit": "^2",
+        "phpunit/phpunit": "^11.5",
+        "nswdpc/ci-files": "dev-v-4"
     },
     "repositories": [
         {
-            "type": "git",
-            "url": "https://github.com/nswdpc/ci-files.git"
-        },
-        {
             "type": "vcs",
-            "url": "https://github.com/JamesDPC/silverstripe-extensible-search.git"
+            "url": "https://github.com/nswdpc/silverstripe-extensible-search.git"
         }
     ],
     "autoload": {
         "psr-4": {
-            "Symbiote\\ElasticSearch\\": "src/",
-            "Elastica\\Transport\\": "src/transport"
-        }
-    },
-    "extra": {
-        "installer-name": "extensible-elastic",
-        "branch-alias": {
-            "dev-master": "4.0.x-dev"
+            "Symbiote\\ElasticSearch\\": "src/"
         }
     },
     "prefer-stable": true,
@@ -55,7 +47,14 @@
     "config": {
         "allow-plugins": {
             "composer/installers": true,
-            "silverstripe/vendor-plugin": true
+            "silverstripe/vendor-plugin": true,
+            "php-http/discovery": true
         }
+    },
+    "scripts": {
+        "phpstan-analyse": "./vendor/bin/phpstan analyse --ansi --no-progress --no-interaction --configuration vendor/nswdpc/ci-files/phpstan/.phpstan.silverstripe.neon src/ tests/",
+        "rector-dryrun": "./vendor/bin/rector process --dry-run --ansi --config vendor/nswdpc/ci-files/rector/.rector.silverstripe_6_83.php src/ tests/",
+        "rector-process": "./vendor/bin/rector process --no-diffs --ansi --config vendor/nswdpc/ci-files/rector/.rector.silverstripe_6_83.php src/ tests/",
+        "phpcsfixer-fix": "./vendor/bin/php-cs-fixer fix --ansi --no-interaction --config vendor/nswdpc/ci-files/php-cs-fixer/.php-cs-fixer.php src/ tests/"
     }
 }
