@@ -267,7 +267,7 @@ class ElasticaQueryBuilder
 
         $string = explode(' ', $string);
         $terms  = [];
-        if (is_array($string)) {
+        if ($string !== []) {
             $quotation = false;
             foreach ($string as $term) {
                 if ($term === '') {
@@ -447,6 +447,7 @@ class ElasticaQueryBuilder
 
             if (isset($this->expandFacetResults[$facet])) {
                 $expando = new TopHits('top_facet_docs');
+                // @phpstan-ignore notIdentical.alwaysTrue
                 if ($sort !== null && $sort !== []) {
                     $expando->setSort($sort);
                 }

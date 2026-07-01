@@ -14,7 +14,7 @@ use SilverStripe\CMS\Model\SiteTree;
  */
 class DataDiscovery extends Extension
 {
-    //put your code here
+
     private static array $db = [
         'BoostTerms' => 'MultiValueField',
     ];
@@ -47,13 +47,15 @@ class DataDiscovery extends Extension
 
     public function updateElasticDoc($document)
     {
+        /** @var \SilverStripe\ORM\DataObject $owner */
+        $owner = $this->getOwner();
 
-        $document->set('BoostTerms', $this->getOwner()->BoostTerms->getValues());
-        $document->set('BoostedKeywords', $this->getOwner()->BoostTerms->getValues());
+        $document->set('BoostTerms', $owner->BoostTerms->getValues());
+        $document->set('BoostedKeywords', $owner->BoostTerms->getValues());
 
         // expects taxonomy terms here...
-        if ($this->getOwner()->hasMethod('Terms')) {
-            $categories = $this->getOwner()->Terms()->column('Name');
+        if ($owner->hasMethod('Terms')) {
+            $categories = $owner->Terms()->column('Name');
 
             $currentCats = $document->has('Categories') ? $document->get('Categories') : [];
 
@@ -61,16 +63,16 @@ class DataDiscovery extends Extension
             $document->set('Keywords', implode(' ', $categories));
         }
 
-        if ($this->getOwner()->hasMethod('Tags')) {
-            $tags = $this->getOwner()->Tags()->column('Title');
+        if ($owner->hasMethod('Tags')) {
+            $tags = $owner->Tags()->column('Title');
             $currentCats = $document->has('Tags') ? $document->get('Tags') : [];
             $document->set('Tags', array_merge($currentCats, $tags));
         }
 
 
-        if ($this->getOwner() instanceof SiteTree) {
+        if ($owner instanceof SiteTree) {
             // store the SS_URL for consistency
-            $document->set('SS_URL', $this->getOwner()->RelativeLink());
+            $document->set('SS_URL', $owner->RelativeLink());
         }
     }
 }

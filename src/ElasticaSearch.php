@@ -2,8 +2,9 @@
 
 namespace Symbiote\ElasticSearch;
 
-use SilverStripe\ORM\DataExtension;
+use SilverStripe\Core\Extension;
 use SilverStripe\CMS\Model\SiteTree;
+use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Config\Config;
 use Symbiote\MultiValueField\Fields\MultiValueDropdownField;
 use Symbiote\MultiValueField\Fields\MultiValueTextField;
@@ -11,8 +12,9 @@ use SilverStripe\Forms\DropdownField;
 use Symbiote\MultiValueField\Fields\KeyValueField;
 use SilverStripe\Forms\HeaderField;
 use SilverStripe\Forms\NumericField;
-use SilverStripe\ORM\ArrayList;
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\View\ViewableData;
+use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\FieldType\DBVarchar;
 use SilverStripe\View\ArrayData;
 use SilverStripe\Forms\CheckboxField;
@@ -47,9 +49,9 @@ use SilverStripe\Forms\ToggleCompositeField;
  * @property mixed $DefaultFilters
  * @property ?string $FacetStyle
  * @property bool $ShowFacetCount
- * @extends \SilverStripe\ORM\DataExtension<(\nglasl\extensible\ExtensibleSearchPage & static)>
+ * @extends \SilverStripe\Core\Extension<(\nglasl\extensible\ExtensibleSearchPage & static)>
  */
-class ElasticaSearch extends DataExtension
+class ElasticaSearch extends Extension
 {
     private static array $db = [
         'QueryType' => 'Varchar',
@@ -128,7 +130,10 @@ class ElasticaSearch extends DataExtension
 
         $fields->insertBefore('SortBy', $ff);
 
-        $types  = SiteTree::page_type_classes();
+        $types = [];
+        $modelClass = SiteTree::class;
+        $types = ClassInfo::getValidSubClasses($modelClass);
+        DataObject::singleton($modelClass)->invokeWithExtensions('updateAllowedSubClasses', $types);
         $source = array_combine($types, $types);
 
         $extraSearchTypes = Config::inst()->get(ElasticaSearch::class, 'additional_search_types');

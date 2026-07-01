@@ -7,15 +7,18 @@ use Elastica\ResultSet;
 use Elastica\Query\QueryString;
 use SilverStripe\Core\Extension;
 use SilverStripe\Forms\Form;
+use SilverStripe\Control\Controller;
 use SilverStripe\Control\HTTP;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\Convert;
 use SilverStripe\Forms\CheckboxSetField;
-use SilverStripe\ORM\ArrayList;
-use SilverStripe\View\ArrayData;
+use SilverStripe\Model\List\ArrayList;
+use SilverStripe\Model\ArrayData;
 use SilverStripe\Forms\DropdownField;
 use SilverStripe\Forms\FieldGroup;
 use SilverStripe\ORM\FieldType\DBVarchar;
+use SilverStripe\CMS\Controllers\ContentController;
+use nglasl\extensible\ExtensibleSearchPageController;
 
 /**
  *
@@ -25,12 +28,25 @@ use SilverStripe\ORM\FieldType\DBVarchar;
  */
 class ElasticaSearchController extends Extension
 {
+
+    /**
+     * Updates the extensible search form
+     */
     public function updateExtensibleSearchForm(Form $form)
     {
-        $page = $this->getOwner()->data();
-        if (!$page) {
-            return;
+
+        $controller = $this->getOwner();
+
+        if(!$controller instanceof ExtensibleSearchPageController) {
+            return null;
         }
+
+        $page = $controller->data();
+        if (!$page) {
+            return null;
+        }
+
+        $request = $controller->getRequest();
 
         $filters = $page->UserFilters->getValues();
         if ($filters) {
@@ -51,8 +67,10 @@ class ElasticaSearchController extends Extension
 
             // $filterFieldValues = array_keys(array_values($filters));  //To set UserFilter default value on Search page
 
-            if (isset($_GET['action_getSearchResults']) && isset($_GET['UserFilter'])) {
-                $filterFieldValues = $_GET['UserFilter'];
+            $getSearchResults = $request->getVar('action_getSearchResults');
+            $userFilter = $request->getVar('UserFilter');
+            if ($getSearchResults && is_array($userFilter)) {
+                $filterFieldValues = $userFilter;
             }
 
             $cbsf->setValue($filterFieldValues);
@@ -66,7 +84,6 @@ class ElasticaSearchController extends Extension
             count($existingSearch['Aggregations'])
         ) {
 
-            $request = $this->getOwner()->getRequest();
             $aggregation  = $request->getVar('aggregation');
 
             $aggregationGroup = FieldGroup::create('AggregationOptions');
@@ -108,10 +125,15 @@ class ElasticaSearchController extends Extension
         }
     }
 
-    public function getAggregationFilters()
+    public function getAggregationFilters(): ?ArrayList
     {
 
-        $request = $this->getOwner()->getRequest();
+        $controller = $this->getOwner();
+        if(!$controller instanceof ContentController) {
+            return null;
+        }
+
+        $request = $controller->getRequest();
 
         // Determine the selected facets/aggregations.
 
@@ -122,7 +144,7 @@ class ElasticaSearchController extends Extension
 
             // Determine the display title for an aggregation.
 
-            $facets = $this->getOwner()->data()->facetFieldMapping();
+            $facets = $controller->data()->facetFieldMapping();
             foreach ($aggregation as $type => $filter) {
                 if (!$filter) {
                     continue;
@@ -138,7 +160,7 @@ class ElasticaSearchController extends Extension
                 $vars = $request->getVars();
                 unset($vars['url']);
                 unset($vars['aggregation']);
-                $link = $this->getOwner()->data()->Link('getForm');
+                $link = $controller->data()->Link('getForm');
                 foreach ($vars as $var => $value) {
                     $link = HTTP::setGetVar($var, $value, $link);
                 }
@@ -153,8 +175,14 @@ class ElasticaSearchController extends Extension
 
     public function isSearchFiltered(): ?bool
     {
+
+        $controller = $this->getOwner();
+        if(!$controller instanceof Controller) {
+            return null;
+        }
+
         /** @var HTTPRequest */
-        $request = $this->getOwner()->getRequest();
+        $request = $controller->getRequest();
 
         if ($request->requestVar('aggregation')) {
             return true;
@@ -167,10 +195,16 @@ class ElasticaSearchController extends Extension
      * Returns a set of _aggregated_ results, ie those aggregated
      * by a certain field
      */
-    public function AggregatedResults(string $fieldName)
+    public function AggregatedResults(string $fieldName): ?ArrayList
     {
+
+        $controller = $this->getOwner();
+        if(!$controller instanceof ContentController) {
+            return null;
+        }
+
         /** @var HTTPRequest */
-        $request = $this->getOwner()->getRequest();
+        $request = $controller->getRequest();
 
         if ($request->requestVar('aggregation')) {
             return null;
@@ -202,12 +236,13 @@ class ElasticaSearchController extends Extension
 
                 $title = $bucket['key'];
 
-                $resultList = \Symbiote\ElasticSearch\AggregateResultList::create($bucket['top_facet_docs']['hits']['hits']);
+                $resultList = new \Symbiote\ElasticSearch\AggregateResultList();
+                $resultList->setAggregateResult($bucket['top_facet_docs']['hits']['hits']);
 
                 $vars = $request->getVars();
                 unset($vars['url']);
                 unset($vars['aggregation']);
-                $link = $this->getOwner()->data()->Link('getForm');
+                $link = $controller->data()->Link('getForm');
                 $vars['aggregation'] = [$fieldName => $title];
 
                 foreach ($vars as $var => $value) {
@@ -229,11 +264,18 @@ class ElasticaSearchController extends Extension
      * 	Process and render search results
      *
      * @deprecated Since 2018 or thereabouts. Doesn't work!
+     * @todo remove
      */
     public function getSearchResults($data = null, $form = null): array
     {
-        $request = $this->getOwner()->getRequest();
-        $query   = $this->getOwner()->data()->getResults();
+
+        $controller = $this->getOwner();
+        if(!$controller instanceof ExtensibleSearchPageController) {
+            return [];
+        }
+
+        $request = $controller->getRequest();
+        $query   = $controller->data()->getResults();
         /* @var $query SilverStripe\Elastica\ResultList */
 
         // Determine the selected facets/aggregations to apply.
@@ -249,8 +291,8 @@ class ElasticaSearchController extends Extension
 
         // Determine the query sorting.
 
-        $sortBy        = $request->getVar('SortBy') ?: $this->getOwner()->SortBy;
-        $sortDirection = $request->getVar('SortDirection') ?: $this->getOwner()->SortDirection;
+        $sortBy        = $request->getVar('SortBy') ?: $controller->data()->SortBy;
+        $sortDirection = $request->getVar('SortDirection') ?: $controller->data()->SortDirection;
         $query->getQuery()->setSort([
             $sortBy => strtolower((string) $sortDirection)
         ]);
@@ -260,7 +302,7 @@ class ElasticaSearchController extends Extension
 
         try {
             $results = $query ? $query->getDataObjects(
-                $this->getOwner()->ResultsPerPage,
+                $controller->data()->ResultsPerPage,
                 $request->getVar('start') ?: 0
             ) : ArrayList::create();
         } catch (\Exception $exception) {
@@ -290,13 +332,13 @@ class ElasticaSearchController extends Extension
             'Results' => $results,
             'Count' => $count,
             'Query' => DBVarchar::create_field('Varchar', $term),
-            'Title' => $this->getOwner()->data()->Title,
+            'Title' => $controller->data()->Title,
             'ResultData' => ArrayData::create($resultData),
             'TimeTaken' => $elapsed,
             'RawQuery' => $query ? json_encode($query->getQuery()->toArray()) : ''
         ]);
 
-        $this->getOwner()->extend('updateSearchResults', $data);
+        $controller->extend('updateSearchResults', $data);
 
         return $data->getArrayCopy();
     }

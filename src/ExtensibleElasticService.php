@@ -3,7 +3,6 @@
 namespace Symbiote\ElasticSearch;
 
 use Elastica\Client;
-use Elastica\Exception\Connection\HttpException;
 use Heyday\Elastica\ElasticaService;
 use Heyday\Elastica\ResultList;
 use Heyday\Elastica\Searchable;
@@ -23,15 +22,11 @@ class ExtensibleElasticService extends ElasticaService
      */
     protected array $queryBuilders = [];
 
-    protected $buffered = false;
+    protected bool $buffered = false;
 
-    protected $buffer = [];
+    protected array $buffer = [];
 
-    /**
-     *
-     * @var LoggerInterface
-     */
-    public $logger;
+    public ?LoggerInterface $logger = null;
 
     /**
      * Overrides the parent indexName property so that we can
@@ -39,7 +34,7 @@ class ExtensibleElasticService extends ElasticaService
      *
      * We need this because the parent class has indexName as a private var
      */
-    protected $customIndexName;
+    protected string $customIndexName;
 
     /**
      * ElasticaService constructor.
@@ -49,10 +44,10 @@ class ExtensibleElasticService extends ElasticaService
      */
     public function __construct(
         Client $client,
-        $indexName,
-        LoggerInterface $logger = null,
-        $indexingMemory = null,
-        $searchableExtensionClassName = Searchable::class
+        string $indexName,
+        ?LoggerInterface $logger = null,
+        ?string $indexingMemory = null,
+        string $searchableExtensionClassName = Searchable::class
     ) {
         parent::__construct($client, $indexName, $logger, $indexingMemory, $searchableExtensionClassName);
         $this->customIndexName = $indexName;
@@ -202,12 +197,14 @@ class ExtensibleElasticService extends ElasticaService
                 $index->addDocuments($documents);
                 $index->refresh();
             }
-        } catch (HttpException $ex) {
-            // TODO LOG THIS ERROR
-            error_log($ex->getMessage());
+        } catch (\Elastica\Exception\ClientException $ce) {
+            error_log($ce::class . ":" . $ce->getMessage());
         } catch (\Elastica\Exception\BulkException $be) {
-            error_log($be->getMessage());
+            error_log($be::class . ":" . $be->getMessage());
             throw $be;
+        } catch (\Exception $ge) {
+            error_log($ge::class . ":" . $ge->getMessage());
+            throw $ge;
         }
 
         $this->buffered = false;

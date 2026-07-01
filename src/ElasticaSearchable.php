@@ -17,6 +17,7 @@ use SilverStripe\Versioned\Versioned;
  */
 class ElasticaSearchable extends Searchable
 {
+
     public static $stage_field = 'SS_Stage';
 
     /**
@@ -65,6 +66,9 @@ class ElasticaSearchable extends Searchable
     #[\Override]
     public function getElasticaFields()
     {
+        /** @var \SilverStripe\ORM\DataObject $owner */
+        $owner = $this->getOwner();
+
         $result = parent::getElasticaFields();
 
         // this needs to be an array object because invokeWithExtensions will _not_ pass
@@ -80,7 +84,7 @@ class ElasticaSearchable extends Searchable
         $result['SS_Stage'] = ['type' => 'keyword'];
 
         $result['PublicView'] = ['type' => 'boolean'];
-        if ($this->getOwner()->hasExtension('Hierarchy') || $this->getOwner()->hasField('ParentID')) {
+        if ($owner->hasExtension('Hierarchy') || $owner->hasField('ParentID')) {
             $result['ParentsHierarchy'] = ['type' => 'long',];
         }
 
@@ -98,7 +102,7 @@ class ElasticaSearchable extends Searchable
             $result['Content'] = $spec;
         }
 
-        $this->getOwner()->invokeWithExtensions('updateElasticMappings', $result);
+        $owner->invokeWithExtensions('updateElasticMappings', $result);
         return $result->getArrayCopy();
 
     }
@@ -106,12 +110,16 @@ class ElasticaSearchable extends Searchable
     #[\Override]
     public function getElasticaDocument()
     {
+
+        /** @var \SilverStripe\ORM\DataObject $owner */
+        $owner = $this->getOwner();
+
         $document = parent::getElasticaDocument();
 
         $stage = null;
         $indexedInStage = [];
         // is versioned, or has VersionedDataObject extension
-        if ($this->getOwner()->hasExtension(Versioned::class) || $this->getOwner()->hasMethod('getCMSPublishedState')) {
+        if ($owner->hasExtension(Versioned::class) || $owner->hasMethod('getCMSPublishedState')) {
             // add in the specific stage(s)
             $stage = $this->liveIndex ? 'Live' : 'Stage';
             $indexedInStage = [$stage];
@@ -121,20 +129,20 @@ class ElasticaSearchable extends Searchable
 
         $document->set('SS_Stage', $indexedInStage);
 
-        $document->set('PublicView', $this->getOwner()->canView(Member::create()));
+        $document->set('PublicView', $owner->canView(Member::create()));
 
-        if ($this->getOwner()->hasExtension('Hierarchy') || $this->getOwner()->hasField('ParentID')) {
+        if ($owner->hasExtension('Hierarchy') || $owner->hasField('ParentID')) {
             $document->set('ParentsHierarchy', $this->getParentsHierarchyField());
         }
 
         if (!$document->has('ClassNameHierarchy')) {
-            $classes = array_values(ClassInfo::ancestry($this->getOwner()->ClassName));
+            $classes = array_values(ClassInfo::ancestry($owner->ClassName));
             if ($classes === []) {
-                $classes = [$this->getOwner()->ClassName];
+                $classes = [$owner->ClassName];
             }
 
             $self = $this;
-            $classes = array_map(fn ($item): string|array => str_replace('\\', '_', $item), $classes);
+            $classes = array_map(fn ($item): string => str_replace('\\', '_', $item), $classes);
 
             $document->set('ClassNameHierarchy', $classes);
         }
@@ -142,7 +150,7 @@ class ElasticaSearchable extends Searchable
         // Construct our ID based on type and stage, as _type mappings are being removed
         // in Elastic 6, meaning we need a unique ID
 
-        $this->getOwner()->invokeWithExtensions('updateElasticDoc', $document);
+        $owner->invokeWithExtensions('updateElasticDoc', $document);
 
         return $document;
     }
@@ -154,10 +162,13 @@ class ElasticaSearchable extends Searchable
      */
     protected function getParentsHierarchyField(): array
     {
+
+        /** @var \SilverStripe\ORM\DataObject $parent */
+        $parent = $this->getOwner();
+
         // see if we've got Parent values
         $parents = [];
 
-        $parent = $this->getOwner();
         while ($parent && $parent->ParentID) {
             $parents[] = (int) $parent->ParentID;
             $parent = $parent->Parent();
